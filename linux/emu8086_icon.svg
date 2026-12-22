@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="22" fill="#1e1e2e"/>
+  <rect x="10" y="10" width="108" height="108" rx="16" fill="none" stroke="#89b4fa" stroke-width="4"/>
+  <!-- CPU Pins -->
+  <g stroke="#94e2d5" stroke-width="4" stroke-linecap="round">
+    <line x1="34" y1="4" x2="34" y2="14"/><line x1="54" y1="4" x2="54" y2="14"/>
+    <line x1="74" y1="4" x2="74" y2="14"/><line x1="94" y1="4" x2="94" y2="14"/>
+    <line x1="34" y1="114" x2="34" y2="124"/><line x1="54" y1="114" x2="54" y2="124"/>
+    <line x1="74" y1="114" x2="74" y2="124"/><line x1="94" y1="114" x2="94" y2="124"/>
+  </g>
+  <text x="64" y="58" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="28" fill="#f9e2af">8086</text>
+  <text x="64" y="88" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="16" fill="#a6e3a1">EMU LINUX</text>
+</svg>
+

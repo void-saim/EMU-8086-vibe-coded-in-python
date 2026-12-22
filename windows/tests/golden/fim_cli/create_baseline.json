@@ -1,0 +1,6 @@
+{
+  "baseline_dat": "73616d706c652e7478747c443945330d0a",
+  "exit_code": 0,
+  "stderr": "",
+  "stdout": "==================================================\r\n   8086 FILE INTEGRITY MONITOR & HASH VERIFIER    \r\n==================================================\r\n\r\n  [1] Create / Update Baseline Snapshot\r\n  [2] Verify File Integrity (Scan vs. Baseline)\r\n  [3] View Stored Baseline Record\r\n  [4] Quick Hash Calculator (Display Only)\r\n  [5] Exit\r\n\r\nSelect an option [1-5]: 1\r\nEnter target filename (e.g. sample.txt): \r\n\r\n[OK] Baseline saved -> File: sample.txt | Size: 187 bytes | Hash: D9E3\r\n\r\nPress any key to return to menu...==================================================\r\n   8086 FILE INTEGRITY MONITOR & HASH VERIFIER    \r\n==================================================\r\n\r\n  [1] Create / Update Baseline Snapshot\r\n  [2] Verify File Integrity (Scan vs. Baseline)\r\n  [3] View Stored Baseline Record\r\n  [4] Quick Hash Calculator (Display Only)\r\n  [5] Exit\r\n\r\nSelect an option [1-5]: 5\r\nExiting 8086 File Integrity Monitor. Goodbye!\r\n"
+}

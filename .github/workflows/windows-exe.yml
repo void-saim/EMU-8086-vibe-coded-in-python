@@ -1,0 +1,32 @@
+name: Build Windows EXE
+
+# Run manually from the Actions tab, or automatically when a tag like v0.2.0 is pushed.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build emu8086.exe
+        shell: cmd
+        run: |
+          python -m pip install --upgrade pyinstaller
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name emu8086 ^
+            --icon emu8086_icon.ico ^
+            --add-data "emu8086_icon.ico;." --add-data "emu8086_icon.png;." --add-data "emu8086_logo.png;." ^
+            --add-data "fim_monitor.asm;." --add-data "sample.txt;." --add-data "examples;examples" ^
+            emu8086_gui.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emu8086-windows-exe
+          path: windows/dist/emu8086.exe

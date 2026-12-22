@@ -1,0 +1,30 @@
+.MODEL SMALL
+.STACK 100h
+.DATA
+    MENU_TBL DW CASE_0, CASE_1, CASE_2
+    M0 DB 'Selected 0$'
+    M1 DB 'Selected 1$'
+    M2 DB 'Selected 2$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV BX, 1
+    SHL BX, 1
+    JMP MENU_TBL[BX]
+CASE_0:
+    LEA DX, M0
+    JMP SHOW
+CASE_1:
+    LEA DX, M1
+    JMP SHOW
+CASE_2:
+    LEA DX, M2
+SHOW:
+    MOV AH, 09h
+    INT 21h
+    MOV AH, 4Ch
+    INT 21h
+MAIN ENDP
+END MAIN
+

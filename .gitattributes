@@ -1,0 +1,7 @@
+# Windows scripts must keep CRLF line endings; Linux scripts must keep LF.
+*.bat               text eol=crlf
+*.ps1               text eol=crlf
+windows/README.txt  text eol=crlf
+*.sh                text eol=lf
+*.png               binary
+*.ico               binary

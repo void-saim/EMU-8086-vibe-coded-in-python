@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>emu8086 Linux — Browser 80×25 Runner</title>
+  <style>
+    body { background:#0d1117; color:#e6edf3; font-family:ui-monospace,monospace; padding:16px; }
+    textarea { width:100%; height:180px; background:#161b22; color:#e6edf3; border:1px solid #30363d; padding:8px; }
+    canvas { display:block; margin-top:12px; background:#040608; border:1px solid #30363d; }
+    button { margin-top:8px; background:#238636; color:#fff; border:1px solid #2ea043; padding:6px 14px; border-radius:4px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h2>emu8086 Linux — Browser 80×25 Canvas</h2>
+  <textarea id="src">ORG 100h
+MOV AH, 0Eh
+MOV AL, 'H'
+INT 10h
+MOV AL, 'i'
+INT 10h
+MOV AL, '!'
+INT 10h
+HLT</textarea>
+  <br />
+  <button id="runBtn">Run in Pyodide</button>
+  <canvas id="screen" width="720" height="400"></canvas>
+  <script type="module">
+    import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.mjs";
+    const pyodidePromise = loadPyodide().then(async (py) => {
+      const code = await (await fetch("emu8086_linux.py")).text();
+      py.FS.writeFile("emu8086_linux.py", code);
+      return py;
+    });
+    const canvas = document.getElementById("screen");
+    const ctx = canvas.getContext("2d");
+    function render(text) {
+      ctx.fillStyle = "#040608";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#7ee787";
+      ctx.font = "14px monospace";
+      text.replace(/\r/g, "").split("\n").slice(0, 25).forEach((line, i) => {
+        ctx.fillText(line.slice(0, 80), 8, 20 + i * 15);
+      });
+    }
+    document.getElementById("runBtn").onclick = async () => {
+      const py = await pyodidePromise;
+      const src = document.getElementById("src").value;
+      py.globals.set("USER_SRC", src);
+      const out = await py.runPythonAsync(`
+import emu8086_linux as e
+class BufIO(e.IOBackend):
+    def __init__(self): super().__init__(no_clear=True); self.s = []
+    def write(self, t): self.s.append(t)
+io = BufIO()
+cpu = e.CPU8086(e.assemble_source(USER_SRC), '.', io=io)
+cpu.run()
+''.join(io.s)
+      `);
+      render(out);
+    };
+  </script>
+</body>
+</html>
+

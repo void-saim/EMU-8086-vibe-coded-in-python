@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "emu8086-linux"
+version = "0.2.0"
+description = "Educational 8086 assembler, emulator, CLI debugger, and GTK 3 student IDE."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = []
+authors = [{ name = "M. Saim Bhatti" }]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Assemblers",
+]
+
+[project.scripts]
+emu8086-linux = "emu8086_linux:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["emu8086_linux.py"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.100",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "build>=1.2",
+    "pyinstaller>=6.10",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+xfail_strict = true
+markers = [
+    "perf: performance benchmark tests (skipped in CI)",
+    "deviation: known divergence from the Intel 8086 manual",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["emu8086_linux"]
+omit = ["emu8086_gui.py", "tests/*", "scripts/*"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+

@@ -1,0 +1,31 @@
+.MODEL SMALL
+.STACK 100h
+.DATA
+    COUNTS DB 5, 4, 2, 3
+    NL     DB 0Dh, 0Ah, '$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA SI, COUNTS
+    MOV CX, 4
+OUTER:
+    PUSH CX
+    MOV CL, [SI]
+    MOV CH, 0
+INNER:
+    MOV DL, '*'
+    MOV AH, 02h
+    INT 21h
+    LOOP INNER
+    LEA DX, NL
+    MOV AH, 09h
+    INT 21h
+    INC SI
+    POP CX
+    LOOP OUTER
+    MOV AH, 4Ch
+    INT 21h
+MAIN ENDP
+END MAIN
+
