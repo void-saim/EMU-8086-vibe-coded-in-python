@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $AppName    = 'emu8086 for Windows'
-$AppVersion = '0.2.0'
+$AppVersion = '0.2.1'
 $Src        = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Dest       = Join-Path $env:LOCALAPPDATA 'Programs\emu8086'
 $PyVersion  = '3.12.8'

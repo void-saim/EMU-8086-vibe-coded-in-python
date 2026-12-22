@@ -71,6 +71,18 @@ Works on Windows 10 and Windows 11. No administrator rights needed.
 
 
 --------------------------------------------------------------------
+UPDATE TO A NEW VERSION
+--------------------------------------------------------------------
+
+  Download the new ZIP, extract it and double-click install.bat
+  again. It replaces the old version. Your files in
+  Documents\emu8086 are kept. Check the version under "About".
+
+  Version 0.2.1 fixes: no output in the terminal and the Run /
+  Step buttons doing nothing when started from the shortcut.
+
+
+--------------------------------------------------------------------
 4. UNINSTALL
 --------------------------------------------------------------------
 

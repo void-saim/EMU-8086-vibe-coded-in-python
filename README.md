@@ -65,6 +65,7 @@ If Windows shows *"Windows protected your PC"*, click **More info → Run anyway
 
 - **Run without installing:** double-click `run.bat`. This needs Python 3.11+ already installed.
 - **Your files:** `Documents\emu8086`. The sample programs are copied there on first launch.
+- **Update to a new version:** download the ZIP again, extract it and double-click `install.bat`. The new version replaces the old one, and your files in `Documents\emu8086` are kept.
 - **Uninstall:** *Settings → Apps → Installed apps → emu8086 for Windows → Uninstall*, or double-click `uninstall.bat`. Your files in `Documents\emu8086` are kept.
 - **Single `.exe`:** run `build_exe.bat` on a Windows PC with Python. You can also open this repo's **Actions** tab → **Build Windows EXE** → **Run workflow**, then download `emu8086.exe` from the run's artifacts.
 

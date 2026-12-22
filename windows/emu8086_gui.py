@@ -15,17 +15,43 @@ import queue
 import re
 import shutil
 import sys
+import tempfile
 import threading
 import time
 import tkinter as tk
+import traceback
 import webbrowser
 from tkinter import filedialog, messagebox, ttk
 from tkinter import font as tkfont
 
-from emu8086_linux import AsmError, CPU8086, IOBackend, assemble_source
+LOG_PATH = os.path.join(tempfile.gettempdir(), "emu8086_error.log")
+
+
+def _ensure_std_streams() -> None:
+    """Give the process real std streams when it has no console.
+
+    pythonw.exe (used by the Start Menu/Desktop shortcut and run.bat) and
+    PyInstaller --windowed builds start with sys.stdin/stdout/stderr = None.
+    The emulator core calls sys.stdin.isatty() when an I/O backend is created,
+    which would then raise on every Assemble/Run/Step. Errors go to LOG_PATH.
+    """
+    if sys.stdin is None:
+        sys.stdin = open(os.devnull, encoding="utf-8")
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w", encoding="utf-8")
+    if sys.stderr is None:
+        try:
+            sys.stderr = open(LOG_PATH, "a", encoding="utf-8", buffering=1)
+        except OSError:
+            sys.stderr = open(os.devnull, "w", encoding="utf-8")
+
+
+_ensure_std_streams()
+
+from emu8086_linux import AsmError, CPU8086, IOBackend, assemble_source  # noqa: E402
 
 APP_NAME = "emu8086 for Windows"
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.2.1"
 AUTHOR = "M. Saim"
 GITHUB_URL = "https://github.com/void-saim"
 LINKEDIN_URL = "https://www.linkedin.com/in/saim-bhatti-a250b4376"
@@ -807,6 +833,7 @@ class Emu8086App:
 
         self.current_file: str | None = None
         self.cpu: CPU8086 | None = None
+        self._assembled_src: str | None = None
         self.io: GUIIOBackend | None = None
         self.worker: threading.Thread | None = None
         self.running = False
@@ -1284,6 +1311,8 @@ class Emu8086App:
 
     # --- File Operations ---
     def load_file(self, path: str) -> None:
+        self.on_stop()
+        self.cpu = None
         with open(path, encoding="utf-8", errors="replace") as f:
             self.set_text(self.editor, f.read())
         self.editor.edit_reset()
@@ -1296,6 +1325,7 @@ class Emu8086App:
 
     def on_new(self, *_) -> None:
         self.on_stop()
+        self.cpu = None
         self.current_file = None
         self.set_text(
             self.editor,
@@ -1312,6 +1342,8 @@ class Emu8086App:
 
     def load_sample(self) -> None:
         """Show the built-in sample program in an unsaved editor (shown at startup)."""
+        self.on_stop()
+        self.cpu = None
         self.current_file = None
         self.set_text(self.editor, SAMPLE_PROGRAM)
         self.editor.edit_reset()
@@ -1435,12 +1467,21 @@ class Emu8086App:
         work_dir = os.path.dirname(self.current_file) if self.current_file else self.workspace
         self.io = GUIIOBackend(self)
         self.cpu = CPU8086(prog, work_dir=work_dir, debug=False, io=self.io)
+        self._assembled_src = src
         self.prev_regs = {}
         self.console_clear()
         self.set_waiting_input(False, "READY")
         self.refresh_inspector()
         self.set_status(f"Assembled OK: {len(prog.instructions)} instructions, {len(prog.data_bytes)} data bytes.")
         return True
+
+    def _needs_assemble(self) -> bool:
+        """Re-assemble when nothing is loaded, the program ended, or the code was edited."""
+        return (
+            self.cpu is None
+            or self.cpu.halted
+            or self.editor.get("1.0", "end-1c") != self._assembled_src
+        )
 
     def on_assemble(self, *_) -> None:
         self._assemble_into_cpu()
@@ -1451,7 +1492,7 @@ class Emu8086App:
     def on_run(self, *_) -> None:
         if self.running:
             return
-        if self.cpu is None or self.cpu.halted:
+        if self._needs_assemble():
             if not self._assemble_into_cpu():
                 return
         self.running = True
@@ -1488,7 +1529,7 @@ class Emu8086App:
     def on_step(self, *_) -> None:
         if self.running:
             return
-        if self.cpu is None or self.cpu.halted:
+        if self._needs_assemble():
             if not self._assemble_into_cpu():
                 return
         try:
@@ -1504,7 +1545,7 @@ class Emu8086App:
     def on_step_over(self, *_) -> None:
         if self.running:
             return
-        if self.cpu is None or self.cpu.halted:
+        if self._needs_assemble():
             if not self._assemble_into_cpu():
                 return
         if self.cpu.ip < len(self.cpu.prog.instructions):
@@ -1617,6 +1658,21 @@ def main() -> int:
     _prepare_windows_process()
     root = tk.Tk()
     root.withdraw()
+
+    def report_error(exc, val, tb) -> None:
+        details = "".join(traceback.format_exception(exc, val, tb))
+        try:
+            sys.stderr.write(details)
+            sys.stderr.flush()
+        except Exception:
+            pass
+        messagebox.showerror(
+            f"{APP_NAME} - Error",
+            f"{exc.__name__}: {val}\n\nDetails were saved to:\n{LOG_PATH}",
+            parent=root,
+        )
+
+    root.report_callback_exception = report_error
     try:
         if sys.platform == "win32" and os.path.isfile(ICON_ICO):
             root.iconbitmap(default=ICON_ICO)
